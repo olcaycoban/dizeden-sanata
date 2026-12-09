@@ -42,14 +42,14 @@ test("eşleştirmede seçilen dize bir sanata bağlanır", async () => {
   await userEvent.click(screen.getByRole("button", { name: /Eşleştir/ }));
   await userEvent.click(screen.getByRole("button", { name: /Elma elmaydı/ }));
   await userEvent.click(screen.getByRole("button", { name: "Benzetme" }));
-  expect(screen.getByText("Eşleştir · 1/6 bağlandı")).toBeInTheDocument();
+  expect(screen.getByText("Eşleştir · 1/7 bağlandı")).toBeInTheDocument();
 });
 
 test("ad yazılınca puan sınıf sıralamasına eklenir", async () => {
   render(<App />);
   await userEvent.type(screen.getByRole("textbox", { name: "Adın" }), "Elif");
   await userEvent.click(screen.getByRole("button", { name: /Hangi sanat/ }));
-  const answers = ["Benzetme", "Kişileştirme", "Kişileştirme", "Benzetme", "Abartma", "Benzetme"];
+  const answers = ["Benzetme", "Kişileştirme", "Kişileştirme", "Benzetme", "Abartma", "Benzetme", "Tezat"];
   for (let i = 0; i < answers.length; i += 1) {
     await userEvent.click(screen.getByRole("button", { name: answers[i] }));
     await userEvent.click(
@@ -63,4 +63,14 @@ test("ad yazılınca puan sınıf sıralamasına eklenir", async () => {
   expect(screen.getByRole("heading", { name: "Kim önde?" })).toBeInTheDocument();
   expect(screen.getByText("Elif")).toBeInTheDocument();
   expect(screen.getByText(/1 oyun/)).toBeInTheDocument();
+});
+
+test("doğru cevapta hoca alkışlar", async () => {
+  render(<App />);
+  expect(screen.getByRole("img", { name: "Hocanın fotoğrafı" })).toBeInTheDocument();
+  expect(screen.getByText("Alkış!")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /Hangi sanat/ }));
+  expect(screen.getByText("Doğru bilin, alkış gelsin.")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Benzetme" }));
+  expect(screen.getByText("Alkış!")).toBeInTheDocument();
 });

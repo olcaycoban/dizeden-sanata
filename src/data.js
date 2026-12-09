@@ -3,6 +3,7 @@ export const ART_CHOICES = [
   { id: "kisilestirme", label: "Kişileştirme" },
   { id: "konusurma", label: "Konuşturma" },
   { id: "abartma", label: "Abartma" },
+  { id: "tezat", label: "Tezat" },
 ];
 
 export const SKILLS = {
@@ -10,6 +11,7 @@ export const SKILLS = {
   kisilestirme: "Kişileştirme",
   abartma: "Abartma",
   konusurma: "Konuşturma",
+  tezat: "Tezat",
 };
 
 export const guide = [
@@ -50,7 +52,16 @@ export const guide = [
     hunt: "Sözü söyleyen hayvan, bitki ya da cansız bir varlıksa konuşturma vardır. Sözü insan söylüyorsa bu sanat yoktur.",
     line: "Bu şiirde konuşturma aranmaz.",
     marks: [],
-    why: "Konuşturma, insan dışındaki bir varlığın söz söylemesidir. Bu oyunda dizelerde benzetme, kişileştirme ve abartmayı bulursun.",
+    why: "Konuşturma, insan dışındaki bir varlığın söz söylemesidir. Bu oyunda dizelerde benzetme, kişileştirme, abartma ve tezatı bulursun.",
+  },
+  {
+    id: "tezat",
+    name: "Tezat",
+    definition: "Birbirine karşıt kavramlar aynı sözün içinde yan yana getirilir.",
+    hunt: "Ağır ile hafif, gece ile gündüz gibi zıt sözcükler bir aradaysa tezat vardır.",
+    line: "Gecenin ulu ağırlığına karşı hafifletir, inceden inceden.",
+    marks: ["ağırlığına", "hafifletir"],
+    why: "Gece “ulu ağırlık” diye çok ağır anlatılır; hemen yanında “hafifletir” vardır. Ağır ile hafif karşı karşıya geldiği için tezat vardır.",
   },
 ];
 
@@ -102,6 +113,14 @@ export const quiz = [
     prompt: "Bu dizede hangi söz sanatı vardır?",
     answer: "benzetme",
     why: "“Sankim”, sanki demektir. Elif, ince elif harfine benzetilerek uzayıp incelmiş anlatılır.",
+  },
+  {
+    id: "q-tezat",
+    skill: "tezat",
+    line: "Gecenin ulu ağırlığına karşı hafifletir, inceden inceden.",
+    prompt: "Bu dizede hangi söz sanatı vardır?",
+    answer: "tezat",
+    why: "“Ulu ağırlık” ile “hafifletir” karşıttır. Ağır ve hafif aynı dizede yan yana geldiği için tezat vardır.",
   },
 ];
 
@@ -163,6 +182,18 @@ export const evidence = [
       { id: "yanak", text: "yanakları." },
     ],
     why: "Yanaklar elmaya benzetilmiştir. Kanıt sözcük “Elma”dır.",
+  },
+  {
+    id: "e-tezat",
+    skill: "tezat",
+    prompt: "Ağırlığın karşıtı olan sözcüğü seç.",
+    tokens: [
+      { id: "gece", text: "Gecenin" },
+      { id: "agir", text: "ağırlığına" },
+      { id: "hafif", text: "hafifletir,", hit: true },
+      { id: "ince", text: "inceden." },
+    ],
+    why: "Kanıt sözcük “hafifletir”dir. “Ağırlığına” ile karşıttır. Bu karşıtlık tezatı kurar.",
   },
 ];
 
@@ -312,12 +343,21 @@ export const spot = [
     answer: true,
     why: "Kağnının gıcırtıları, uzak cephelerin acısına benzetilmiştir.",
   },
+  {
+    id: "s-tezat",
+    skill: "tezat",
+    line: "Gecenin ulu ağırlığına karşı hafifletir, inceden inceden.",
+    claim: "Bu dizede tezat vardır.",
+    answer: true,
+    why: "“Ulu ağırlık” ile “hafifletir” karşıt kavramlardır. Yan yana geldikleri için tezat vardır.",
+  },
 ];
 
 export const MATCH_BINS = [
   { id: "benzetme", label: "Benzetme" },
   { id: "kisilestirme", label: "Kişileştirme" },
   { id: "abartma", label: "Abartma" },
+  { id: "tezat", label: "Tezat" },
 ];
 
 export const pairs = [
@@ -357,6 +397,12 @@ export const pairs = [
     answer: "benzetme",
     why: "Gıcırtılar, uzak cephelerin acısına benzetilmiştir.",
   },
+  {
+    id: "p-tezat",
+    line: "Gecenin ulu ağırlığına karşı hafifletir, inceden inceden.",
+    answer: "tezat",
+    why: "“Ulu ağırlık” ile “hafifletir” karşıttır. Bu dize tezattır.",
+  },
 ];
 
 export const GAMES = [
@@ -364,25 +410,25 @@ export const GAMES = [
     id: "match",
     name: "Eşleştir",
     detail: "Dizeyi doğru söz sanatına bağla.",
-    count: "6 dize",
+    count: "7 dize",
   },
   {
     id: "quiz",
     name: "Hangi sanat?",
     detail: "Dizeyi oku, sanatın adını seç.",
-    count: "6 soru",
+    count: "7 soru",
   },
   {
     id: "hunt",
     name: "Sözcüğü yakala",
     detail: "Sanatı kuran sözcüğü dizede işaretle.",
-    count: "5 soru",
+    count: "6 soru",
   },
   {
     id: "judge",
     name: "Doğru mu?",
     detail: "İddia bu dizeye uyuyor mu, karar ver.",
-    count: "6 soru",
+    count: "7 soru",
   },
 ];
 

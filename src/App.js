@@ -192,6 +192,21 @@ function Quote({ line }) {
   );
 }
 
+function TeacherCheer({ clapping }) {
+  return (
+    <div className={`hoca ${clapping ? "is-clapping" : ""}`}>
+      <div className="hoca-stage">
+        <img src={`${process.env.PUBLIC_URL}/hoca.png`} alt="Hocanın fotoğrafı" />
+        <span className="hands" aria-hidden="true">
+          <span className="hand left">👏</span>
+          <span className="hand right">👏</span>
+        </span>
+      </div>
+      <p className="hoca-say">{clapping ? "Alkış!" : "Doğru bilin, alkış gelsin."}</p>
+    </div>
+  );
+}
+
 function Feedback({ ok, points, bonus, children }) {
   return (
     <div className={ok ? "feedback ok pop" : "feedback bad shake"} role="status">
@@ -282,7 +297,7 @@ export default function App() {
 
       <p className="fine">
         Dizeler, Fazıl Hüsnü Dağlarca’nın Mustafa Kemal’in Kağnısı şiirinden kısa alıntıdır.
-        Sanatlar 7. sınıf kapsamındaki benzetme, kişileştirme, konuşturma ve abartmadır.
+        Sanatlar 7. sınıf kapsamındaki benzetme, kişileştirme, konuşturma, abartma ve tezattır.
       </p>
     </div>
   );
@@ -291,11 +306,16 @@ export default function App() {
 function Menu({ state, dispatch }) {
   return (
     <section className="hero">
-      <h1>Mustafa Kemal’in Kağnısı</h1>
-      <p className="lede">
-        Dört oyundan birini seç. İstediğin oyunu, istediğin sırayla oynayabilirsin.
-        Her oyunda söz sanatını şiirin kendi dizesinden bulursun.
-      </p>
+      <div className="home-intro">
+        <TeacherCheer clapping />
+        <div>
+          <h1>Mustafa Kemal’in Kağnısı</h1>
+          <p className="lede">
+            Dört oyundan birini seç. İstediğin oyunu, istediğin sırayla oynayabilirsin.
+            Her oyunda söz sanatını şiirin kendi dizesinden bulursun.
+          </p>
+        </div>
+      </div>
       <div className="context">
         <p>
           <strong>Kısa bağlam.</strong> Şiir, Kurtuluş Savaşı’nda kağnısıyla cepheye mermi
@@ -337,7 +357,7 @@ function Menu({ state, dispatch }) {
         ))}
       </div>
       <details className="remind">
-        <summary>Dört sanatı kısaca gör</summary>
+        <summary>Sanatları kısaca gör</summary>
         <div className="legend">
           {guide.map((item) => (
             <span key={item.id} className={`chip ${item.id}`}>
@@ -363,8 +383,13 @@ function Match({ state, dispatch }) {
 
   return (
     <section className="panel match">
-      <p className="meter">Eşleştir · {linked}/{pairs.length} bağlandı</p>
-      <h1>Dizeyi sanatına bağla</h1>
+      <div className="ask-head">
+        <div>
+          <p className="meter">Eşleştir · {linked}/{pairs.length} bağlandı</p>
+          <h1>Dizeyi sanatına bağla</h1>
+        </div>
+        <TeacherCheer clapping={state.checked && correct > 0} />
+      </div>
       <p className="hint">
         {state.checked
           ? "Bağlar kilitlendi. Yeşil doğru, kırmızı yeniden bakılacak dize."
@@ -452,10 +477,15 @@ function Quiz({ state, dispatch, items, title }) {
   const last = state.step === items.length - 1;
   return (
     <section className={`panel ${state.game}`}>
-      <p className="meter">
-        {GAMES.find((game) => game.id === state.game)?.name} · {state.step + 1}/{items.length}
-      </p>
-      <h1>{title}</h1>
+      <div className="ask-head">
+        <div>
+          <p className="meter">
+            {GAMES.find((game) => game.id === state.game)?.name} · {state.step + 1}/{items.length}
+          </p>
+          <h1>{title}</h1>
+        </div>
+        <TeacherCheer clapping={Boolean(record?.correct)} />
+      </div>
       <Quote line={item.line} />
       <p className="prompt">{item.prompt}</p>
       <div className={stacked ? "stack" : "grid2"}>
@@ -520,8 +550,13 @@ function Hunt({ state, dispatch }) {
 
   return (
     <section className="panel hunt">
-      <p className="meter">Sözcüğü yakala · {state.step + 1}/{evidence.length}</p>
-      <h1>Sanatı kuran sözü bul</h1>
+      <div className="ask-head">
+        <div>
+          <p className="meter">Sözcüğü yakala · {state.step + 1}/{evidence.length}</p>
+          <h1>Sanatı kuran sözü bul</h1>
+        </div>
+        <TeacherCheer clapping={Boolean(record?.correct)} />
+      </div>
       <p className="prompt">{item.prompt}</p>
       {hits.length > 1 && !record && <p className="hint">{hits.length} sözcük seç, sonra kontrol et.</p>}
       <div className="tokens">
@@ -598,8 +633,13 @@ function Judge({ state, dispatch }) {
 
   return (
     <section className="panel judge">
-      <p className="meter">Doğru mu? · {state.step + 1}/{spot.length}</p>
-      <h1>İddia bu dizeye uyuyor mu?</h1>
+      <div className="ask-head">
+        <div>
+          <p className="meter">Doğru mu? · {state.step + 1}/{spot.length}</p>
+          <h1>İddia bu dizeye uyuyor mu?</h1>
+        </div>
+        <TeacherCheer clapping={Boolean(record?.correct)} />
+      </div>
       <Quote line={item.line} />
       <p className="prompt">{item.claim}</p>
       <div className="grid2">
@@ -675,7 +715,10 @@ function Result({ state, dispatch }) {
   return (
     <section className={`panel ${state.game || "quiz"} pop`}>
       <p className="meter">{game?.name}</p>
-      <h1>{state.rank === 1 ? "Sınıfın birincisisin." : "Oyun bitti."}</h1>
+      <div className="ask-head">
+        <h1>{state.rank === 1 ? "Sınıfın birincisisin." : "Oyun bitti."}</h1>
+        <TeacherCheer clapping={earned > 0} />
+      </div>
       <div className="score-layout">
         <div className="ring" style={{ "--p": fill }}>
           <div>

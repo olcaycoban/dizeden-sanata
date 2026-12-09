@@ -129,6 +129,53 @@
 .chip.abartma { background: #ffedd5; color: #9a3412; }
 .chip.konusurma,
 .chip.yok { background: #f3e8ff; color: #6b21a8; }
+.chip.tezat { background: #fae8ff; color: #86198f; }
+
+.home-intro,
+.ask-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-intro { align-items: center; margin-bottom: 8px; }
+
+.hoca { width: 124px; flex: none; }
+.hoca-stage { position: relative; }
+.hoca img {
+  width: 116px;
+  height: 132px;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 22px;
+  border: 3px solid #fff;
+  box-shadow: 0 10px 24px rgba(28, 36, 48, 0.16);
+  background: #efe8df;
+}
+.hands {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.hand { display: inline-block; }
+.hoca.is-clapping img { animation: hocaBounce 0.45s ease-in-out infinite; }
+.hoca.is-clapping .hand.left { animation: clapLeft 0.34s ease-in-out infinite; }
+.hoca.is-clapping .hand.right { animation: clapRight 0.34s ease-in-out infinite; }
+.hoca-say {
+  margin: 10px 0 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.hoca.is-clapping .hoca-say { color: #047857; }
 
 .field {
   display: flex;
@@ -264,7 +311,7 @@
 }
 
 .bins {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .line-list {
@@ -289,6 +336,7 @@
 .bin.benzetme { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
 .bin.kisilestirme { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
 .bin.abartma { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+.bin.tezat { background: #fae8ff; border-color: #e879f9; color: #86198f; }
 .bin.yok { background: #f3e8ff; border-color: #d8b4fe; color: #6b21a8; }
 
 .line-card {
@@ -560,9 +608,11 @@ details summary {
 }
 
 @media (max-width: 640px) {
-  .bins,
   .grid2,
   .score-layout { grid-template-columns: 1fr; }
+  .bins { grid-template-columns: 1fr 1fr; }
+  .home-intro,
+  .ask-head { flex-direction: column; }
   .score-layout { justify-items: center; text-align: center; }
   .quote p { font-size: 1.25rem; }
 }
@@ -576,5 +626,22 @@ details summary {
   .choice.is-right,
   .token.is-right,
   .judge-btn.is-right,
-  .line-card.is-right { animation: none; transform: none; }
+  .line-card.is-right,
+  .hoca.is-clapping img,
+  .hoca.is-clapping .hand { animation: none; transform: none; }
+}
+
+@keyframes hocaBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes clapLeft {
+  0%, 100% { transform: translateX(-10px) rotate(-18deg); }
+  50% { transform: translateX(7px) rotate(10deg); }
+}
+
+@keyframes clapRight {
+  0%, 100% { transform: translateX(10px) rotate(18deg) scaleX(-1); }
+  50% { transform: translateX(-7px) rotate(-10deg) scaleX(-1); }
 }
