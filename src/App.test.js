@@ -49,7 +49,7 @@ test("eşleştirmede seçilen dize bir sanata bağlanır", async () => {
   await userEvent.click(screen.getByRole("button", { name: /Eşleştir/ }));
   await userEvent.click(screen.getByRole("button", { name: /Elma elmaydı/ }));
   await userEvent.click(screen.getByRole("button", { name: "Benzetme" }));
-  expect(screen.getByText("Eşleştir · 1/7 bağlandı")).toBeInTheDocument();
+  expect(screen.getByText("Eşleştir · 1/8 bağlandı")).toBeInTheDocument();
 });
 
 test("ad yazılınca puan sınıf sıralamasına eklenir", async () => {
@@ -57,7 +57,7 @@ test("ad yazılınca puan sınıf sıralamasına eklenir", async () => {
   await oyunlaraGec();
   await userEvent.type(screen.getByRole("textbox", { name: "Adın" }), "Elif");
   await userEvent.click(screen.getByRole("button", { name: /Hangi sanat/ }));
-  const answers = ["Benzetme", "Kişileştirme", "Kişileştirme", "Benzetme", "Abartma", "Benzetme", "Tezat"];
+  const answers = ["Benzetme", "Kişileştirme", "Kişileştirme", "Benzetme", "Abartma", "Benzetme", "Tezat", "Konuşturma"];
   for (let i = 0; i < answers.length; i += 1) {
     await userEvent.click(screen.getByRole("button", { name: answers[i] }));
     await userEvent.click(
@@ -79,15 +79,15 @@ test("açılışta hoca oyunları ve sanatları anlatır", async () => {
   await userEvent.click(screen.getByRole("button", { name: "İleri" }));
   expect(screen.getByText(/Dizeyi doğru söz sanatına bağla/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "İleri" }));
-  expect(screen.getByText(/Konuşturma bu testte sorulmuyor/)).toBeInTheDocument();
-  expect(screen.getByText(/Birbirine karşıt kavramlar/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Bu testte beş sanat var" })).toBeInTheDocument();
+  expect(screen.getByText(/İnsan dışındaki bir varlık konuşturulur/)).toBeInTheDocument();
 });
 
-test("ilk testte konuşturma seçeneği yoktur", async () => {
+test("konuşturma da seçenekler arasındadır", async () => {
   render(<App />);
   await oyunlaraGec();
   await userEvent.click(screen.getByRole("button", { name: /Hangi sanat/ }));
-  expect(screen.queryByRole("button", { name: "Konuşturma" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Konuşturma" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Tezat" })).toBeInTheDocument();
 });
 

@@ -176,6 +176,7 @@
 .intro-list li:nth-child(2) { animation-delay: 0.08s; }
 .intro-list li:nth-child(3) { animation-delay: 0.16s; }
 .intro-list li:nth-child(4) { animation-delay: 0.24s; }
+.intro-list li:nth-child(5) { animation-delay: 0.32s; }
 
 .hoca { width: 124px; flex: none; }
 .hoca-stage { position: relative; }
@@ -355,7 +356,7 @@
 }
 
 .bins {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
 }
 
 .line-list {
@@ -379,6 +380,7 @@
 
 .bin.benzetme { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
 .bin.kisilestirme { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+.bin.konusurma { background: #f3e8ff; border-color: #d8b4fe; color: #6b21a8; }
 .bin.abartma { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
 .bin.tezat { background: #fae8ff; border-color: #e879f9; color: #86198f; }
 .bin.yok { background: #f3e8ff; border-color: #d8b4fe; color: #6b21a8; }

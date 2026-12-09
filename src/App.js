@@ -228,8 +228,8 @@ const INTRO = [
     id: "arts",
     pose: "talk",
     kicker: "Söz sanatları",
-    title: "Bu testte dört sanat var",
-    text: "Benzetme, kişileştirme, abartma ve tezat. Konuşturma bu testte sorulmuyor.",
+    title: "Bu testte beş sanat var",
+    text: "Benzetme, kişileştirme, konuşturma, abartma ve tezat. Her birini şiirin kendi dizesinden bulursun.",
     show: "arts",
   },
   {
@@ -395,7 +395,7 @@ export default function App() {
 
       <p className="fine">
         Dizeler, Fazıl Hüsnü Dağlarca’nın Mustafa Kemal’in Kağnısı şiirinden kısa alıntıdır.
-        Bu testte aranan sanatlar benzetme, kişileştirme, abartma ve tezattır.
+        Sanatlar benzetme, kişileştirme, konuşturma, abartma ve tezattır.
       </p>
     </div>
   );

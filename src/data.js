@@ -1,6 +1,7 @@
 export const ART_CHOICES = [
   { id: "benzetme", label: "Benzetme" },
   { id: "kisilestirme", label: "Kişileştirme" },
+  { id: "konusurma", label: "Konuşturma" },
   { id: "abartma", label: "Abartma" },
   { id: "tezat", label: "Tezat" },
 ];
@@ -33,6 +34,15 @@ export const guide = [
     line: "Toprak gülümserdi çarıklı ayaklarına.",
     marks: ["gülümserdi"],
     why: "Gülümsemek insana özgüdür. Bu davranış toprağa verilmiş.",
+  },
+  {
+    id: "konusurma",
+    name: "Konuşturma",
+    definition: "İnsan dışındaki bir varlık konuşturulur ya da insan gibi muhatap alınır.",
+    hunt: "Hayvana ya da cansıza söylenen sözü ara. Seslenen insan olsa da muhatap hayvan ya da cansızsa konuşturma vardır.",
+    line: "Aman Kocabaş, ayağını öpeyim Kocabaş.",
+    marks: ["Aman Kocabaş"],
+    why: "Elif, öküz olan Kocabaş’a seslenir. Hayvan insan gibi muhatap alındığı için konuşturma vardır.",
   },
   {
     id: "abartma",
@@ -112,6 +122,14 @@ export const quiz = [
     answer: "tezat",
     why: "“Ulu ağırlık” ile “hafifletir” karşıttır. Ağır ve hafif aynı dizede yan yana geldiği için tezat vardır.",
   },
+  {
+    id: "q-kocabas",
+    skill: "konusurma",
+    line: "Aman Kocabaş, ayağını öpeyim Kocabaş.",
+    prompt: "Bu dizede hangi söz sanatı vardır?",
+    answer: "konusurma",
+    why: "Elif, öküz olan Kocabaş’a seslenir. Hayvan insan gibi muhatap alındığı için konuşturma vardır.",
+  },
 ];
 
 export const evidence = [
@@ -184,6 +202,18 @@ export const evidence = [
       { id: "ince", text: "inceden." },
     ],
     why: "Kanıt sözcük “hafifletir”dir. “Ağırlığına” ile karşıttır. Bu karşıtlık tezatı kurar.",
+  },
+  {
+    id: "e-aman",
+    skill: "konusurma",
+    prompt: "Kocabaş’a seslenişi başlatan sözü seç.",
+    tokens: [
+      { id: "aman", text: "Aman", hit: true },
+      { id: "kocabas", text: "Kocabaş," },
+      { id: "ayak", text: "ayağını" },
+      { id: "opeyim", text: "öpeyim." },
+    ],
+    why: "Kanıt sözcük “Aman”dır. Elif bu sözle öküz olan Kocabaş’a seslenir. Hayvan muhatap alındığı için konuşturma vardır.",
   },
 ];
 
@@ -341,11 +371,20 @@ export const spot = [
     answer: true,
     why: "“Ulu ağırlık” ile “hafifletir” karşıt kavramlardır. Yan yana geldikleri için tezat vardır.",
   },
+  {
+    id: "s-kocabas",
+    skill: "konusurma",
+    line: "Aman Kocabaş, ayağını öpeyim Kocabaş.",
+    claim: "Bu dizede konuşturma vardır.",
+    answer: true,
+    why: "Elif, öküz olan Kocabaş’a seslenir. Hayvan insan gibi muhatap alındığı için konuşturma vardır.",
+  },
 ];
 
 export const MATCH_BINS = [
   { id: "benzetme", label: "Benzetme" },
   { id: "kisilestirme", label: "Kişileştirme" },
+  { id: "konusurma", label: "Konuşturma" },
   { id: "abartma", label: "Abartma" },
   { id: "tezat", label: "Tezat" },
 ];
@@ -393,6 +432,12 @@ export const pairs = [
     answer: "tezat",
     why: "“Ulu ağırlık” ile “hafifletir” karşıttır. Bu dize tezattır.",
   },
+  {
+    id: "p-kocabas",
+    line: "Aman Kocabaş, ayağını öpeyim Kocabaş.",
+    answer: "konusurma",
+    why: "Elif, öküz olan Kocabaş’a seslenir. Bu dize konuşturmadır.",
+  },
 ];
 
 export const GAMES = [
@@ -400,25 +445,25 @@ export const GAMES = [
     id: "match",
     name: "Eşleştir",
     detail: "Dizeyi doğru söz sanatına bağla.",
-    count: "7 dize",
+    count: "8 dize",
   },
   {
     id: "quiz",
     name: "Hangi sanat?",
     detail: "Dizeyi oku, sanatın adını seç.",
-    count: "7 soru",
+    count: "8 soru",
   },
   {
     id: "hunt",
     name: "Sözcüğü yakala",
     detail: "Sanatı kuran sözcüğü dizede işaretle.",
-    count: "6 soru",
+    count: "7 soru",
   },
   {
     id: "judge",
     name: "Doğru mu?",
     detail: "İddia bu dizeye uyuyor mu, karar ver.",
-    count: "7 soru",
+    count: "8 soru",
   },
 ];
 
