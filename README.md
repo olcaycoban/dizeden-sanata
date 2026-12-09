@@ -2,7 +2,7 @@
 
 7. sınıf Türkçe için dijital ölçme etkinliği. Fazıl Hüsnü Dağlarca’nın *Mustafa Kemal’in Kağnısı* şiirindeki dizelerden benzetme, kişileştirme, konuşturma ve abartma bulunur.
 
-Dört istasyon vardır: sanatın adını seçme, kanıt sözcüğü işaretleme, gerekçeyi dizeden seçme ve iddiayı ayırt etme. Sonuç karnesi sanat bazında puan verir.
+Menüden dört oyundan biri seçilir: eşleştirme, hangi sanat, sözcüğü yakalama ve doğru-yanlış. Her oyunun kendi puanı vardır.
 
 ```bash
 npm start

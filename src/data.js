@@ -325,6 +325,79 @@ export const spot = [
   },
 ];
 
+export const MATCH_BINS = [
+  { id: "benzetme", label: "Benzetme" },
+  { id: "kisilestirme", label: "Kişileştirme" },
+  { id: "abartma", label: "Abartma" },
+  { id: "yok", label: "Bu sanatlardan biri yok" },
+];
+
+export const pairs = [
+  {
+    id: "p-elma",
+    line: "Elma elmaydı yanakları, üzüm üzümdü gözleri.",
+    answer: "benzetme",
+    why: "Yanaklar elmaya, gözler üzüme benzetilmiş. Bu dize benzetmedir.",
+  },
+  {
+    id: "p-toprak",
+    line: "Toprak gülümserdi çarıklı ayaklarına.",
+    answer: "kisilestirme",
+    why: "Gülümsemek insana özgüdür ve toprağa verilmiştir. Bu dize kişileştirmedir.",
+  },
+  {
+    id: "p-yurek",
+    line: "Büyüdü gözleri, büyüdü yürek kadar.",
+    answer: "abartma",
+    why: "Göz gerçekte yürek kadar büyümez. Acı olduğundan büyük gösterildiği için abartma vardır.",
+  },
+  {
+    id: "p-kardes",
+    line: "Öküzleriyle kardeş gibiydi Elif.",
+    answer: "benzetme",
+    why: "“Gibi” benzetme edatıdır. Elif’in öküzleriyle bağı kardeşliğe benzetilmiştir.",
+  },
+  {
+    id: "p-dag",
+    line: "İnliyordu dağın ardı, yasla.",
+    answer: "kisilestirme",
+    why: "İnlemek ve yas tutmak insana özgüdür. Bu hâller dağa verildiği için kişileştirme vardır.",
+  },
+  {
+    id: "p-ihtiyar",
+    line: "Kocabaş, çok ihtiyardı, çok zayıftı.",
+    answer: "yok",
+    why: "İhtiyarlık ve zayıflık düz anlatımdır. Benzetme, kişileştirme ya da abartma kurulmamıştır.",
+  },
+];
+
+export const GAMES = [
+  {
+    id: "match",
+    name: "Eşleştir",
+    detail: "Dizeyi doğru söz sanatına bağla.",
+    count: "6 dize",
+  },
+  {
+    id: "quiz",
+    name: "Hangi sanat?",
+    detail: "Dizeyi oku, sanatın adını seç.",
+    count: "6 soru",
+  },
+  {
+    id: "hunt",
+    name: "Sözcüğü yakala",
+    detail: "Sanatı kuran sözcüğü dizede işaretle.",
+    count: "5 soru",
+  },
+  {
+    id: "judge",
+    name: "Doğru mu?",
+    detail: "İddia bu dizeye uyuyor mu, karar ver.",
+    count: "6 soru",
+  },
+];
+
 export function choicesFor(item) {
   return item.options || ART_CHOICES;
 }
