@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import "./App.css";
 import {
   GAMES,
@@ -13,6 +13,7 @@ import {
 } from "./data";
 
 const STORAGE_KEY = "dizeden-sanata-v2";
+const BOARD_KEY = "dizeden-sanata-board";
 
 const blankPlay = {
   screen: "menu",
@@ -23,25 +24,73 @@ const blankPlay = {
   matchMap: {},
   checked: false,
   selectedLine: null,
+  shownAt: 0,
+  earned: 0,
+  saved: false,
+  rank: null,
 };
+
+function loadBoard() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BOARD_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function addToBoard(board, name, points) {
+  const clean = name.trim().slice(0, 24);
+  const next = board.map((row) => ({ ...row }));
+  if (!clean || points <= 0) return { board: next, rank: null };
+  const key = clean.toLocaleLowerCase("tr");
+  const found = next.find((row) => row.name.toLocaleLowerCase("tr") === key);
+  if (found) {
+    found.points += points;
+    found.games += 1;
+    found.at = Date.now();
+  } else {
+    next.push({ name: clean, points, games: 1, at: Date.now() });
+  }
+  next.sort((a, b) => b.points - a.points || a.at - b.at);
+  return {
+    board: next,
+    rank: next.findIndex((row) => row.name.toLocaleLowerCase("tr") === key) + 1,
+  };
+}
+
+function pointsFor(correct, state) {
+  if (!correct) return { points: 0, bonus: "" };
+  const previous = Object.values(state.answers);
+  const streak = previous.length > 0 && previous[previous.length - 1].correct;
+  const fast = state.shownAt && Date.now() - state.shownAt < 12000;
+  let points = 100;
+  if (streak) points += 25;
+  if (fast) points += 15;
+  const bonus = [streak ? "seri" : "", fast ? "hızlı" : ""].filter(Boolean).join(" + ");
+  return { points, bonus };
+}
 
 const initialState = {
   ...blankPlay,
   name: "",
   scores: {},
+  board: [],
 };
 
 function initState() {
+  let saved = {};
   try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
-    return {
-      ...initialState,
-      name: typeof saved.name === "string" ? saved.name : "",
-      scores: saved.scores || {},
-    };
+    saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
   } catch {
-    return initialState;
+    saved = {};
   }
+  return {
+    ...initialState,
+    name: typeof saved.name === "string" ? saved.name : "",
+    scores: saved.scores || {},
+    board: loadBoard(),
+  };
 }
 
 function reducer(state, action) {
@@ -49,15 +98,27 @@ function reducer(state, action) {
     case "name":
       return { ...state, name: action.name.slice(0, 24) };
     case "menu":
-      return { ...state, ...blankPlay, name: state.name, scores: state.scores };
+      return {
+        ...state,
+        ...blankPlay,
+        name: state.name,
+        scores: state.scores,
+        board: state.board,
+      };
+    case "board":
+      return { ...state, screen: "board", board: loadBoard() };
+    case "reset-board":
+      return { ...state, board: [] };
     case "play":
       return {
         ...state,
         ...blankPlay,
         name: state.name,
         scores: state.scores,
+        board: state.board,
         screen: action.game,
         game: action.game,
+        shownAt: Date.now(),
       };
     case "select-line":
       if (state.checked) return state;
@@ -76,7 +137,12 @@ function reducer(state, action) {
         ...state,
         answers: {
           ...state.answers,
-          [action.id]: { choice: action.choice, correct: action.correct },
+          [action.id]: {
+            choice: action.choice,
+            correct: action.correct,
+            points: action.points,
+            bonus: action.bonus,
+          },
         },
       };
     case "pick": {
@@ -86,13 +152,24 @@ function reducer(state, action) {
       return { ...state, picks };
     }
     case "next":
-      return { ...state, step: state.step + 1, picks: [] };
-    case "score":
-      return {
-        ...state,
-        screen: "result",
-        scores: { ...state.scores, [state.game]: action.percent },
-      };
+      return { ...state, step: state.step + 1, picks: [], shownAt: Date.now() };
+    case "score": {
+      const earned = action.points;
+      const scores = { ...state.scores, [state.game]: earned };
+      if (!state.name.trim() || earned <= 0) {
+        return { ...state, screen: "result", earned, scores, saved: false, rank: null };
+      }
+      const { board, rank } = addToBoard(state.board, state.name, earned);
+      return { ...state, screen: "result", earned, scores, board, rank, saved: true };
+    }
+    case "save-score": {
+      const name = action.name.slice(0, 24);
+      if (!name.trim() || state.saved || state.earned <= 0) {
+        return { ...state, name };
+      }
+      const { board, rank } = addToBoard(state.board, name, state.earned);
+      return { ...state, name, board, rank, saved: true };
+    }
     default:
       return state;
   }
@@ -115,10 +192,28 @@ function Quote({ line }) {
   );
 }
 
-function Feedback({ ok, children }) {
+function Feedback({ ok, points, bonus, children }) {
   return (
-    <div className={ok ? "feedback ok" : "feedback bad"} role="status">
-      <strong>{ok ? "Doğru." : "Kanıt başka."}</strong>
+    <div className={ok ? "feedback ok pop" : "feedback bad shake"} role="status">
+      {ok && (
+        <span className="burst" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
+      <strong>
+        {ok ? "Doğru." : "Kanıt başka."}
+        {ok && points > 0 && (
+          <span className="points-pop">
+            +{points}
+            {bonus ? ` · ${bonus}` : ""}
+          </span>
+        )}
+      </strong>
       <p>{children}</p>
     </div>
   );
@@ -131,8 +226,8 @@ function choiceClass(id, record, answer) {
   return "is-dim";
 }
 
-function percentOf(correct, total) {
-  return total ? Math.round((correct / total) * 100) : 0;
+function sumPoints(answers) {
+  return Object.values(answers).reduce((sum, item) => sum + (item.points || 0), 0);
 }
 
 const GAME_ITEMS = { quiz, hunt: evidence, judge: spot };
@@ -147,6 +242,10 @@ export default function App() {
     );
   }, [state.name, state.scores]);
 
+  useEffect(() => {
+    localStorage.setItem(BOARD_KEY, JSON.stringify(state.board));
+  }, [state.board]);
+
   return (
     <div className="app">
       <header className="topbar">
@@ -157,11 +256,18 @@ export default function App() {
             <strong>Dizeden Sanata</strong>
           </div>
         </div>
-        {state.screen !== "menu" && (
-          <button className="text-button" type="button" onClick={() => dispatch({ type: "menu" })}>
-            Oyunlar
-          </button>
-        )}
+        <div className="top-actions">
+          {state.screen !== "menu" && (
+            <button className="text-button" type="button" onClick={() => dispatch({ type: "menu" })}>
+              Oyunlar
+            </button>
+          )}
+          {state.screen !== "board" && (
+            <button className="text-button" type="button" onClick={() => dispatch({ type: "board" })}>
+              Sıralama
+            </button>
+          )}
+        </div>
       </header>
 
       {state.screen === "menu" && <Menu state={state} dispatch={dispatch} />}
@@ -172,6 +278,7 @@ export default function App() {
       {state.screen === "hunt" && <Hunt state={state} dispatch={dispatch} />}
       {state.screen === "judge" && <Judge state={state} dispatch={dispatch} />}
       {state.screen === "result" && <Result state={state} dispatch={dispatch} />}
+      {state.screen === "board" && <Board state={state} dispatch={dispatch} />}
 
       <p className="fine">
         Dizeler, Fazıl Hüsnü Dağlarca’nın Mustafa Kemal’in Kağnısı şiirinden kısa alıntıdır.
@@ -199,12 +306,21 @@ function Menu({ state, dispatch }) {
         Adın
         <input
           value={state.name}
-          placeholder="İstersen yaz"
+          placeholder="Sıralama için yaz"
           autoComplete="nickname"
           maxLength={24}
           onChange={(event) => dispatch({ type: "name", name: event.target.value })}
         />
       </label>
+      {state.board.length > 0 && (
+        <button className="podium" type="button" onClick={() => dispatch({ type: "board" })}>
+          {state.board.slice(0, 3).map((row, index) => (
+            <span key={row.name}>
+              {index + 1}. {row.name} · {row.points}
+            </span>
+          ))}
+        </button>
+      )}
       <div className="games">
         {GAMES.map((game) => (
           <button
@@ -216,7 +332,7 @@ function Menu({ state, dispatch }) {
             <em>{game.count}</em>
             <strong>{game.name}</strong>
             <span>{game.detail}</span>
-            {state.scores[game.id] != null && <span>Son puan %{state.scores[game.id]}</span>}
+            {state.scores[game.id] != null && <span>Son oyun {state.scores[game.id]} puan</span>}
           </button>
         ))}
       </div>
@@ -232,7 +348,8 @@ function Menu({ state, dispatch }) {
         {guide.map((item) => (
           <p key={item.id}>
             <strong>{item.name}. </strong>
-            {item.definition} Örnek dize: {item.line} {item.why}
+            {item.definition}{" "}
+            {item.id === "konusurma" ? item.why : `Örnek: “${item.line}” ${item.why}`}
           </p>
         ))}
       </details>
@@ -310,9 +427,10 @@ function Match({ state, dispatch }) {
             <button
               className="primary"
               type="button"
-              onClick={() =>
-                dispatch({ type: "score", percent: percentOf(correct, pairs.length) })
-              }
+              onClick={() => {
+                const bonus = correct === pairs.length ? 50 : 0;
+                dispatch({ type: "score", points: correct * 100 + bonus });
+              }}
             >
               Sonucu gör · {correct}/{pairs.length}
             </button>
@@ -332,8 +450,6 @@ function Quiz({ state, dispatch, items, title }) {
   const options = choicesFor(item);
   const stacked = options.some((option) => option.label.length > 22);
   const last = state.step === items.length - 1;
-  const correctCount = Object.values(state.answers).filter((answer) => answer.correct).length;
-
   return (
     <section className={`panel ${state.game}`}>
       <p className="meter">
@@ -349,32 +465,36 @@ function Quiz({ state, dispatch, items, title }) {
             type="button"
             className={`choice ${choiceClass(option.id, record, item.answer)}`}
             disabled={Boolean(record)}
-            onClick={() =>
+            onClick={() => {
+              const correct = option.id === item.answer;
+              const scored = pointsFor(correct, state);
               dispatch({
                 type: "answer",
                 id: item.id,
                 choice: option.id,
-                correct: option.id === item.answer,
-              })
-            }
+                correct,
+                points: scored.points,
+                bonus: scored.bonus,
+              });
+            }}
           >
             {option.label}
           </button>
         ))}
       </div>
-      {record && <Feedback ok={record.correct}>{item.why}</Feedback>}
+      {record && (
+        <Feedback ok={record.correct} points={record.points} bonus={record.bonus}>
+          {item.why}
+        </Feedback>
+      )}
       {record && (
         <div className="nav-row">
           <button
             className="primary"
             type="button"
             onClick={() => {
-              if (last) {
-                dispatch({
-                  type: "score",
-                  percent: percentOf(correctCount, items.length),
-                });
-              } else dispatch({ type: "next" });
+              if (last) dispatch({ type: "score", points: sumPoints(state.answers) });
+              else dispatch({ type: "next" });
             }}
           >
             {last ? "Sonucu gör" : "Sonraki dize"}
@@ -390,8 +510,6 @@ function Hunt({ state, dispatch }) {
   const record = state.answers[item.id];
   const hits = evidenceHits(item);
   const last = state.step === evidence.length - 1;
-  const correctCount = Object.values(state.answers).filter((answer) => answer.correct).length;
-
   function tokenClass(token) {
     const picked = state.picks.includes(token.id);
     if (!record) return picked ? "is-picked" : "";
@@ -429,21 +547,33 @@ function Hunt({ state, dispatch }) {
               const correct =
                 state.picks.length === hits.length &&
                 hits.every((id) => state.picks.includes(id));
-              dispatch({ type: "answer", id: item.id, choice: state.picks, correct });
+              const scored = pointsFor(correct, state);
+              dispatch({
+                type: "answer",
+                id: item.id,
+                choice: state.picks,
+                correct,
+                points: scored.points,
+                bonus: scored.bonus,
+              });
             }}
           >
             Kontrol et
           </button>
         </div>
       )}
-      {record && <Feedback ok={record.correct}>{item.why}</Feedback>}
+      {record && (
+        <Feedback ok={record.correct} points={record.points} bonus={record.bonus}>
+          {item.why}
+        </Feedback>
+      )}
       {record && (
         <div className="nav-row">
           <button
             className="primary"
             type="button"
             onClick={() => {
-              if (last) dispatch({ type: "score", percent: percentOf(correctCount, evidence.length) });
+              if (last) dispatch({ type: "score", points: sumPoints(state.answers) });
               else dispatch({ type: "next" });
             }}
           >
@@ -459,8 +589,6 @@ function Judge({ state, dispatch }) {
   const item = spot[state.step];
   const record = state.answers[item.id];
   const last = state.step === spot.length - 1;
-  const correctCount = Object.values(state.answers).filter((answer) => answer.correct).length;
-
   function judgeClass(value) {
     if (!record) return "";
     if (value === item.answer) return "is-right";
@@ -484,27 +612,35 @@ function Judge({ state, dispatch }) {
             type="button"
             className={`judge-btn ${judgeClass(value)}`}
             disabled={Boolean(record)}
-            onClick={() =>
+            onClick={() => {
+              const correct = value === item.answer;
+              const scored = pointsFor(correct, state);
               dispatch({
                 type: "answer",
                 id: item.id,
                 choice: value,
-                correct: value === item.answer,
-              })
-            }
+                correct,
+                points: scored.points,
+                bonus: scored.bonus,
+              });
+            }}
           >
             {label}
           </button>
         ))}
       </div>
-      {record && <Feedback ok={record.correct}>{item.why}</Feedback>}
+      {record && (
+        <Feedback ok={record.correct} points={record.points} bonus={record.bonus}>
+          {item.why}
+        </Feedback>
+      )}
       {record && (
         <div className="nav-row">
           <button
             className="primary"
             type="button"
             onClick={() => {
-              if (last) dispatch({ type: "score", percent: percentOf(correctCount, spot.length) });
+              if (last) dispatch({ type: "score", points: sumPoints(state.answers) });
               else dispatch({ type: "next" });
             }}
           >
@@ -518,7 +654,9 @@ function Judge({ state, dispatch }) {
 
 function Result({ state, dispatch }) {
   const game = GAMES.find((item) => item.id === state.game);
-  const percent = state.scores[state.game] ?? 0;
+  const earned = state.earned || 0;
+  const count = state.game === "match" ? pairs.length : (GAME_ITEMS[state.game] || []).length;
+  const fill = count ? Math.min(100, Math.round((earned / (count * 100)) * 100)) : 0;
   const items = GAME_ITEMS[state.game];
   const misses =
     state.game === "match"
@@ -532,26 +670,49 @@ function Result({ state, dispatch }) {
             line: item.line || item.tokens.map((token) => token.text).join(" "),
             why: item.why,
           }));
-  const student = state.name.trim();
-  const note =
-    percent >= 85
-      ? "Bu oyunda dizelerdeki kanıtı yerinde buldun."
-      : percent >= 50
-        ? "Birkaç dizede kanıt karıştı. Açıklamaya bir kez daha bak."
-        : "Sanat, dizedeki tek bir söze bakınca netleşir. Aynı oyunu yeniden deneyebilirsin.";
+  const [draft, setDraft] = useState(state.name);
 
   return (
-    <section className={`panel ${state.game || "quiz"}`}>
+    <section className={`panel ${state.game || "quiz"} pop`}>
       <p className="meter">{game?.name}</p>
-      <h1>{student ? `${student}, oyun bitti.` : "Oyun bitti."}</h1>
+      <h1>{state.rank === 1 ? "Sınıfın birincisisin." : "Oyun bitti."}</h1>
       <div className="score-layout">
-        <div className="ring" style={{ "--p": percent }}>
+        <div className="ring" style={{ "--p": fill }}>
           <div>
-            <strong>%{percent}</strong>
+            <strong>{earned}</strong>
             <span>puan</span>
           </div>
         </div>
-        <p className="lede">{note}</p>
+        <div>
+          {state.saved && state.rank && (
+            <p className="lede">
+              {state.name}, sıralamada {state.rank}. sıradasın. Başka oyun oynarsan puanın birikir.
+            </p>
+          )}
+          {!state.saved && earned > 0 && (
+            <form
+              className="field"
+              onSubmit={(event) => {
+                event.preventDefault();
+                dispatch({ type: "save-score", name: draft });
+              }}
+            >
+              Adın
+              <input
+                value={draft}
+                placeholder="Sıralamaya yazılacak ad"
+                maxLength={24}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+              <button className="primary" type="submit">
+                Sıralamaya ekle
+              </button>
+            </form>
+          )}
+          {earned === 0 && (
+            <p className="lede">Bu turda puan çıkmadı. Dizelerdeki sanata bir kez daha bak.</p>
+          )}
+        </div>
       </div>
       {misses.length > 0 && (
         <div className="misses">
@@ -565,16 +726,62 @@ function Result({ state, dispatch }) {
         </div>
       )}
       <div className="actions">
-        <button className="primary" type="button" onClick={() => dispatch({ type: "menu" })}>
-          Başka oyun seç
+        <button className="primary" type="button" onClick={() => dispatch({ type: "board" })}>
+          Sıralamayı gör
         </button>
-        <button
-          className="ghost"
-          type="button"
-          onClick={() => dispatch({ type: "play", game: state.game })}
-        >
+        <button className="ghost" type="button" onClick={() => dispatch({ type: "play", game: state.game })}>
           Yeniden oyna
         </button>
+      </div>
+    </section>
+  );
+}
+
+function Board({ state, dispatch }) {
+  const mine = state.name.trim().toLocaleLowerCase("tr");
+  return (
+    <section className="panel quiz">
+      <p className="meter">Sınıf sıralaması</p>
+      <h1>Kim önde?</h1>
+      <p className="lede">
+        Aynı adla oynadıkça puan birikir. Dört oyunu da çözmek sıralamada yükseltir.
+        Liste bu tarayıcıda durur; akıllı tahtada bütün sınıf aynı tabloyu görür.
+      </p>
+      {state.board.length === 0 ? (
+        <p className="hint">Henüz puan yok. Adını yazıp bir oyun bitir.</p>
+      ) : (
+        <ol className="board">
+          {state.board.map((row, index) => (
+            <li
+              key={row.name}
+              className={row.name.toLocaleLowerCase("tr") === mine ? "mine" : ""}
+            >
+              <span className={`place p${index + 1}`}>{index + 1}</span>
+              <strong>{row.name}</strong>
+              <em>
+                {row.points} puan · {row.games} oyun
+              </em>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="actions">
+        <button className="primary" type="button" onClick={() => dispatch({ type: "menu" })}>
+          Oyuna dön
+        </button>
+        {state.board.length > 0 && (
+          <button
+            className="ghost"
+            type="button"
+            onClick={() => {
+              if (window.confirm("Sınıf sıralaması silinsin mi?")) {
+                dispatch({ type: "reset-board" });
+              }
+            }}
+          >
+            Sıralamayı sıfırla
+          </button>
+        )}
       </div>
     </section>
   );

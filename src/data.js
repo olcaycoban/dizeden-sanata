@@ -48,10 +48,9 @@ export const guide = [
     name: "Konuşturma",
     definition: "İnsan dışındaki bir varlık konuşturulur.",
     hunt: "Sözü söyleyen hayvan, bitki ya da cansız bir varlıksa konuşturma vardır. Sözü insan söylüyorsa bu sanat yoktur.",
-    line: "Aman Kocabaş, ayağını öpeyim Kocabaş.",
-    marks: ["Aman Kocabaş"],
-    why: "Bu dize konuşturma örneği değildir. Konuşan Elif’tir. Öküz Kocabaş ağzından bir söz söylenmez.",
-    caution: true,
+    line: "Bu şiirde konuşturma aranmaz.",
+    marks: [],
+    why: "Konuşturma, insan dışındaki bir varlığın söz söylemesidir. Bu oyunda dizelerde benzetme, kişileştirme ve abartmayı bulursun.",
   },
 ];
 
@@ -92,23 +91,17 @@ export const quiz = [
     id: "q-yurek",
     skill: "abartma",
     line: "Büyüdü gözleri, büyüdü yürek kadar.",
-    prompt: "Bu dizede öne çıkan söz sanatı hangisidir?",
+    prompt: "Bu dizede hangi söz sanatı vardır?",
     answer: "abartma",
-    why: "Gözlerin yürek kadar büyümesi gerçekte olmaz. Kocabaş’ın acısı olduğundan büyük gösterildiği için abartma vardır. “Yürek kadar” aynı zamanda benzetme izi taşır; dizenin ölçülen sanatı abartmadır.",
+    why: "Göz gerçekte yürek kadar büyümez. Kocabaş’ın acısı olduğundan büyük gösterildiği için abartma vardır.",
   },
   {
-    id: "q-ses",
-    skill: "konusurma",
-    line: "Aman Kocabaş, ayağını öpeyim Kocabaş.",
-    prompt: "Elif, öküzüne seslenir. Bu dizede hangi sanat vardır?",
-    options: [
-      { id: "konusurma", label: "Konuşturma" },
-      { id: "kisilestirme", label: "Kişileştirme" },
-      { id: "abartma", label: "Abartma" },
-      { id: "yok", label: "Bu sanatlardan biri yok" },
-    ],
-    answer: "yok",
-    why: "Konuşturma olsaydı sözü Kocabaş söylerdi. Burada konuşan Elif’tir. Öküz insan gibi bir cümle kurmaz; kişileştirme ya da abartma da yoktur.",
+    id: "q-sanki",
+    skill: "benzetme",
+    line: "Sankim elif elif uzuyordu, inceliyordu.",
+    prompt: "Bu dizede hangi söz sanatı vardır?",
+    answer: "benzetme",
+    why: "“Sankim”, sanki demektir. Elif, ince elif harfine benzetilerek uzayıp incelmiş anlatılır.",
   },
 ];
 
@@ -152,28 +145,24 @@ export const evidence = [
   {
     id: "e-dag",
     skill: "kisilestirme",
-    prompt: "Dağa insan duygusu veren iki sözcüğü seç.",
+    prompt: "Dağa insan duygusu veren sözcüğü seç.",
     tokens: [
       { id: "inle", text: "İnliyordu", hit: true },
       { id: "dagin", text: "dağın" },
-      { id: "ardi", text: "ardı," },
-      { id: "yas", text: "yasla.", hit: true },
+      { id: "ardi", text: "ardı." },
     ],
-    why: "Kanıt sözcükler “İnliyordu” ve “yasla”dır. İnlemek ve yas tutmak insana özgüdür. İkisi birden dağa verilince kişileştirme kurulur.",
+    why: "Kanıt sözcük “İnliyordu”dur. İnlemek insana özgüdür ve dağa verilmiştir. Bu yüzden kişileştirme vardır.",
   },
   {
     id: "e-elma",
     skill: "benzetme",
-    prompt: "Yanakların ve gözlerin benzetildiği iki şeyi seç.",
+    prompt: "Yanakların benzetildiği sözcüğü seç.",
     tokens: [
       { id: "elma", text: "Elma", hit: true },
       { id: "elmaydi", text: "elmaydı" },
-      { id: "yanak", text: "yanakları," },
-      { id: "uzum", text: "üzüm", hit: true },
-      { id: "uzumdu", text: "üzümdü" },
-      { id: "goz", text: "gözleri." },
+      { id: "yanak", text: "yanakları." },
     ],
-    why: "Yanaklar elmaya, gözler üzüme benzetilmiştir. Kanıt sözcükler “Elma” ve “üzüm”dür.",
+    why: "Yanaklar elmaya benzetilmiştir. Kanıt sözcük “Elma”dır.",
   },
 ];
 
@@ -276,36 +265,20 @@ export const whyItems = [
 
 export const spot = [
   {
-    id: "s-ihtiyar",
-    skill: "abartma",
-    line: "Kocabaş, çok ihtiyardı, çok zayıftı.",
-    claim: "Bu dizede abartma vardır.",
-    answer: false,
-    why: "İhtiyarlık ve zayıflık, Kocabaş’ın durumu olarak söylenmiş. Bir özellik olduğundan büyük ya da küçük gösterilmemiş.",
-  },
-  {
-    id: "s-gacir",
-    skill: "kisilestirme",
-    line: "Ta gerilerden başka kağnılar yetişti geçti gacır gucur.",
-    claim: "“gacır gucur” sözü kişileştirmedir.",
-    answer: false,
-    why: "“gacır gucur”, kağnı tekerleğinin sesini taklit eden yansıma sözcüktür. İnsana özgü bir duygu ya da davranış verilmemiştir.",
-  },
-  {
-    id: "s-sanki",
+    id: "s-kardes",
     skill: "benzetme",
-    line: "Sankim elif elif uzuyordu, inceliyordu.",
+    line: "Öküzleriyle kardeş gibiydi Elif.",
     claim: "Bu dizede benzetme vardır.",
     answer: true,
-    why: "“Sankim” benzetme sözüdür. Elif, ince elif harfi gibi uzayıp incelmiş anlatılır.",
+    why: "“Gibi” benzetme edatıdır. Elif’in öküzleriyle bağı kardeşliğe benzetilmiştir.",
   },
   {
-    id: "s-elma",
-    skill: "abartma",
-    line: "Elma elmaydı yanakları, üzüm üzümdü gözleri.",
-    claim: "Bu dizede abartma vardır.",
-    answer: false,
-    why: "Yanak elmaya, göz üzüme benzetilmiş. Dize benzetmedir. Gerçekte olmayan bir büyüklük kurulmamıştır.",
+    id: "s-toprak",
+    skill: "kisilestirme",
+    line: "Toprak gülümserdi çarıklı ayaklarına.",
+    claim: "Bu dizede kişileştirme vardır.",
+    answer: true,
+    why: "Gülümsemek insana özgüdür ve toprağa verilmiştir.",
   },
   {
     id: "s-yurek",
@@ -313,7 +286,15 @@ export const spot = [
     line: "Büyüdü gözleri, büyüdü yürek kadar.",
     claim: "Bu dizede abartma vardır.",
     answer: true,
-    why: "Gözlerin yürek kadar büyümesi gerçekte olmaz. Acı, olduğundan büyük gösterilmiştir.",
+    why: "Göz gerçekte yürek kadar büyümez. Acı olduğundan büyük gösterilmiştir.",
+  },
+  {
+    id: "s-elma",
+    skill: "benzetme",
+    line: "Elma elmaydı yanakları, üzüm üzümdü gözleri.",
+    claim: "Bu dizede benzetme vardır.",
+    answer: true,
+    why: "Yanaklar elmaya, gözler üzüme benzetilmiştir.",
   },
   {
     id: "s-dag",
@@ -321,7 +302,15 @@ export const spot = [
     line: "İnliyordu dağın ardı, yasla.",
     claim: "Bu dizede kişileştirme vardır.",
     answer: true,
-    why: "İnleme ve yas, insana özgü hâllerdir. Dağa verildikleri için kişileştirme vardır.",
+    why: "İnlemek insana özgüdür. Bu hâl dağa verildiği için kişileştirme vardır.",
+  },
+  {
+    id: "s-gicirti",
+    skill: "benzetme",
+    line: "Uzak cephelerin acısıydı gıcırtılar.",
+    claim: "Bu dizede benzetme vardır.",
+    answer: true,
+    why: "Kağnının gıcırtıları, uzak cephelerin acısına benzetilmiştir.",
   },
 ];
 
@@ -329,7 +318,6 @@ export const MATCH_BINS = [
   { id: "benzetme", label: "Benzetme" },
   { id: "kisilestirme", label: "Kişileştirme" },
   { id: "abartma", label: "Abartma" },
-  { id: "yok", label: "Bu sanatlardan biri yok" },
 ];
 
 export const pairs = [
@@ -364,10 +352,10 @@ export const pairs = [
     why: "İnlemek ve yas tutmak insana özgüdür. Bu hâller dağa verildiği için kişileştirme vardır.",
   },
   {
-    id: "p-ihtiyar",
-    line: "Kocabaş, çok ihtiyardı, çok zayıftı.",
-    answer: "yok",
-    why: "İhtiyarlık ve zayıflık düz anlatımdır. Benzetme, kişileştirme ya da abartma kurulmamıştır.",
+    id: "p-gicirti",
+    line: "Uzak cephelerin acısıydı gıcırtılar.",
+    answer: "benzetme",
+    why: "Gıcırtılar, uzak cephelerin acısına benzetilmiştir.",
   },
 ];
 
