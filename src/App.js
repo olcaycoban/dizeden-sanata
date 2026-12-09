@@ -87,6 +87,7 @@ function initState() {
   }
   return {
     ...initialState,
+    screen: "intro",
     name: typeof saved.name === "string" ? saved.name : "",
     scores: saved.scores || {},
     board: loadBoard(),
@@ -192,9 +193,9 @@ function Quote({ line }) {
   );
 }
 
-function TeacherCheer({ clapping }) {
+function TeacherCheer({ clapping, pose = "still", large = false, quiet = false }) {
   return (
-    <div className={`hoca ${clapping ? "is-clapping" : ""}`}>
+    <div className={`hoca ${large ? "is-large" : ""} ${clapping ? "is-clapping" : ""} is-${pose}`}>
       <div className="hoca-stage">
         <img src={`${process.env.PUBLIC_URL}/hoca-cartoon-2.jpg`} alt="Hocanın çizimi" />
         <span className="hands" aria-hidden="true">
@@ -202,8 +203,104 @@ function TeacherCheer({ clapping }) {
           <span className="hand right">👏</span>
         </span>
       </div>
-      <p className="hoca-say">{clapping ? "Alkış!" : "Doğru bilin, alkış gelsin."}</p>
+      {!quiet && <p className="hoca-say">{clapping ? "Alkış!" : "Doğru bilin, alkış gelsin."}</p>}
     </div>
+  );
+}
+
+const INTRO = [
+  {
+    id: "hi",
+    pose: "wave",
+    kicker: "Hoş geldiniz",
+    title: "Mustafa Kemal’in Kağnısı",
+    text: "Merhaba. Elif, kağnısıyla cepheye mermi taşıyor. Biz de şiirin dizelerindeki söz sanatını bulacağız.",
+  },
+  {
+    id: "games",
+    pose: "talk",
+    kicker: "Oyunlar",
+    title: "Dört oyundan birini seç",
+    text: "Sırayı sen belirlersin. Her oyunda kanıt, şiirin kendi dizesidir.",
+    show: "games",
+  },
+  {
+    id: "arts",
+    pose: "talk",
+    kicker: "Söz sanatları",
+    title: "Bu testte dört sanat var",
+    text: "Benzetme, kişileştirme, abartma ve tezat. Konuşturma bu testte sorulmuyor.",
+    show: "arts",
+  },
+  {
+    id: "go",
+    pose: "clap",
+    kicker: "Hazırsın",
+    title: "Adını yaz, oyunu seç",
+    text: "Doğru bilin, alkış gelsin. Aynı adla oynadıkça sınıf sıralamasında puanın birikir.",
+  },
+];
+
+function Intro({ dispatch }) {
+  const [step, setStep] = useState(0);
+  const slide = INTRO[step];
+  const last = step === INTRO.length - 1;
+
+  return (
+    <section className="panel intro">
+      <div className="intro-layout">
+        <TeacherCheer
+          large
+          quiet
+          pose={slide.pose}
+          clapping={slide.pose === "clap"}
+        />
+        <div className="bubble" key={slide.id}>
+          <p className="meter">{slide.kicker}</p>
+          <h1>{slide.title}</h1>
+          <p>{slide.text}</p>
+          {slide.show === "games" && (
+            <ul className="intro-list">
+              {GAMES.map((game) => (
+                <li key={game.id}>
+                  <strong>{game.name}. </strong>
+                  {game.detail}
+                </li>
+              ))}
+            </ul>
+          )}
+          {slide.show === "arts" && (
+            <ul className="intro-list">
+              {guide.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.name}. </strong>
+                  {item.definition}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <div className="nav-row">
+        {step > 0 && (
+          <button className="ghost" type="button" onClick={() => setStep((value) => value - 1)}>
+            Geri
+          </button>
+        )}
+        {!last && (
+          <button className="primary" type="button" onClick={() => setStep((value) => value + 1)}>
+            İleri
+          </button>
+        )}
+        <button
+          className={last ? "primary" : "ghost"}
+          type="button"
+          onClick={() => dispatch({ type: "menu" })}
+        >
+          {last ? "Hadi başlayalım" : "Oyunlara geç"}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -272,12 +369,12 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
-          {state.screen !== "menu" && (
+          {state.screen !== "menu" && state.screen !== "intro" && (
             <button className="text-button" type="button" onClick={() => dispatch({ type: "menu" })}>
               Oyunlar
             </button>
           )}
-          {state.screen !== "board" && (
+          {state.screen !== "board" && state.screen !== "intro" && (
             <button className="text-button" type="button" onClick={() => dispatch({ type: "board" })}>
               Sıralama
             </button>
@@ -285,6 +382,7 @@ export default function App() {
         </div>
       </header>
 
+      {state.screen === "intro" && <Intro dispatch={dispatch} />}
       {state.screen === "menu" && <Menu state={state} dispatch={dispatch} />}
       {state.screen === "match" && <Match state={state} dispatch={dispatch} />}
       {state.screen === "quiz" && (
@@ -297,7 +395,7 @@ export default function App() {
 
       <p className="fine">
         Dizeler, Fazıl Hüsnü Dağlarca’nın Mustafa Kemal’in Kağnısı şiirinden kısa alıntıdır.
-        Sanatlar 7. sınıf kapsamındaki benzetme, kişileştirme, konuşturma, abartma ve tezattır.
+        Bu testte aranan sanatlar benzetme, kişileştirme, abartma ve tezattır.
       </p>
     </div>
   );
@@ -368,8 +466,7 @@ function Menu({ state, dispatch }) {
         {guide.map((item) => (
           <p key={item.id}>
             <strong>{item.name}. </strong>
-            {item.definition}{" "}
-            {item.id === "konusurma" ? item.why : `Örnek: “${item.line}” ${item.why}`}
+            {item.definition} Örnek: “{item.line}” {item.why}
           </p>
         ))}
       </details>

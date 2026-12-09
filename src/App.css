@@ -141,6 +141,42 @@
 
 .home-intro { align-items: center; margin-bottom: 8px; }
 
+.intro-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.bubble {
+  flex: 1;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px;
+  animation: bubbleIn 0.45s ease;
+}
+
+.bubble h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
+
+.intro-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.intro-list li {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 8px 10px;
+  animation: bubbleIn 0.4s ease both;
+}
+
+.intro-list li:nth-child(2) { animation-delay: 0.08s; }
+.intro-list li:nth-child(3) { animation-delay: 0.16s; }
+.intro-list li:nth-child(4) { animation-delay: 0.24s; }
+
 .hoca { width: 124px; flex: none; }
 .hoca-stage { position: relative; }
 .hoca img {
@@ -165,6 +201,13 @@
   line-height: 1;
 }
 .hand { display: inline-block; }
+.hands { opacity: 0; }
+.hoca.is-clapping .hands { opacity: 1; }
+.hoca.is-large { width: 200px; }
+.hoca.is-large img { width: 188px; height: 220px; }
+.hoca.is-large .hands { font-size: 2rem; }
+.hoca.is-wave img { animation: hocaWave 1.15s ease-in-out infinite; }
+.hoca.is-talk img { animation: hocaTalk 0.85s ease-in-out infinite; }
 .hoca.is-clapping img { animation: hocaBounce 0.45s ease-in-out infinite; }
 .hoca.is-clapping .hand.left { animation: clapLeft 0.34s ease-in-out infinite; }
 .hoca.is-clapping .hand.right { animation: clapRight 0.34s ease-in-out infinite; }
@@ -243,6 +286,7 @@
   box-shadow: var(--shadow);
 }
 
+.panel.intro { border-top: 8px solid #9a3412; }
 .panel.match { border-top: 8px solid #1d4ed8; }
 .panel.quiz { border-top: 8px solid #ea580c; }
 .panel.hunt { border-top: 8px solid #047857; }
@@ -612,7 +656,8 @@ details summary {
   .score-layout { grid-template-columns: 1fr; }
   .bins { grid-template-columns: 1fr 1fr; }
   .home-intro,
-  .ask-head { flex-direction: column; }
+  .ask-head,
+  .intro-layout { flex-direction: column; }
   .score-layout { justify-items: center; text-align: center; }
   .quote p { font-size: 1.25rem; }
 }
@@ -628,7 +673,27 @@ details summary {
   .judge-btn.is-right,
   .line-card.is-right,
   .hoca.is-clapping img,
-  .hoca.is-clapping .hand { animation: none; transform: none; }
+  .hoca.is-wave img,
+  .hoca.is-talk img,
+  .hoca.is-clapping .hand,
+  .bubble,
+  .intro-list li { animation: none; transform: none; }
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hocaWave {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-6deg); }
+  60% { transform: rotate(5deg); }
+}
+
+@keyframes hocaTalk {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes hocaBounce {

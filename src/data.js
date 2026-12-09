@@ -1,7 +1,6 @@
 export const ART_CHOICES = [
   { id: "benzetme", label: "Benzetme" },
   { id: "kisilestirme", label: "Kişileştirme" },
-  { id: "konusurma", label: "Konuşturma" },
   { id: "abartma", label: "Abartma" },
   { id: "tezat", label: "Tezat" },
 ];
@@ -44,15 +43,6 @@ export const guide = [
     line: "Büyüdü gözleri, büyüdü yürek kadar.",
     marks: ["yürek kadar"],
     why: "Kocabaş’ın gözleri gerçekte yürek kadar büyümez. Acısı olduğundan büyük gösterildiği için abartma vardır. “Yürek kadar” bir benzetme izi de taşır; bu dizede öne çıkan sanat abartmadır.",
-  },
-  {
-    id: "konusurma",
-    name: "Konuşturma",
-    definition: "İnsan dışındaki bir varlık konuşturulur.",
-    hunt: "Sözü söyleyen hayvan, bitki ya da cansız bir varlıksa konuşturma vardır. Sözü insan söylüyorsa bu sanat yoktur.",
-    line: "Bu şiirde konuşturma aranmaz.",
-    marks: [],
-    why: "Konuşturma, insan dışındaki bir varlığın söz söylemesidir. Bu oyunda dizelerde benzetme, kişileştirme, abartma ve tezatı bulursun.",
   },
   {
     id: "tezat",
