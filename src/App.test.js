@@ -67,7 +67,7 @@ test("ad yazılınca puan sınıf sıralamasına eklenir", async () => {
 
 test("doğru cevapta hoca alkışlar", async () => {
   render(<App />);
-  expect(screen.getByRole("img", { name: "Hocanın fotoğrafı" })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "Hocanın çizimi" })).toBeInTheDocument();
   expect(screen.getByText("Alkış!")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /Hangi sanat/ }));
   expect(screen.getByText("Doğru bilin, alkış gelsin.")).toBeInTheDocument();

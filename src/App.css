@@ -145,9 +145,9 @@
 .hoca-stage { position: relative; }
 .hoca img {
   width: 116px;
-  height: 132px;
+  height: 140px;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center 22%;
   border-radius: 22px;
   border: 3px solid #fff;
   box-shadow: 0 10px 24px rgba(28, 36, 48, 0.16);

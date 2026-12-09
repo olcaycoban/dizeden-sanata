@@ -196,7 +196,7 @@ function TeacherCheer({ clapping }) {
   return (
     <div className={`hoca ${clapping ? "is-clapping" : ""}`}>
       <div className="hoca-stage">
-        <img src={`${process.env.PUBLIC_URL}/hoca.png`} alt="Hocanın fotoğrafı" />
+        <img src={`${process.env.PUBLIC_URL}/hoca-cartoon.jpg`} alt="Hocanın çizimi" />
         <span className="hands" aria-hidden="true">
           <span className="hand left">👏</span>
           <span className="hand right">👏</span>
